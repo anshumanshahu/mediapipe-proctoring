@@ -1,21 +1,5 @@
 # Hire2Me - Proctoring Test System
 
-Real-time proctoring system using MediaPipe Face Landmarker for eye and head movement detection.
-
-## What It Does
-
-- **Eye Tracking**: Detects when student looks away from screen
-- **Head Detection**: Monitors head position and rotation
-- **Snapshots**: Automatically captures suspicious moments
-- **Local Storage**: Saves evidence on user's device
-
-## Requirements
-
-- Node.js 16+ 
-- npm or yarn
-- Webcam/Camera
-- Modern browser (Chrome, Firefox, Edge)
-
 ## Installation
 
 ### Step 1: Clone & Install
@@ -84,7 +68,7 @@ After downloading, your `public/` folder should look like:
 ```
 public/
 ├── models/
-│   └── face_landmarker.task    (200+ MB)
+│   └── face_landmarker.task  
 │
 └── mediapipe/
     └── wasm/
