@@ -2,21 +2,21 @@
 
 Real-time proctoring system using MediaPipe Face Landmarker for eye and head movement detection.
 
-## 🎯 What It Does
+## What It Does
 
 - **Eye Tracking**: Detects when student looks away from screen
 - **Head Detection**: Monitors head position and rotation
 - **Snapshots**: Automatically captures suspicious moments
 - **Local Storage**: Saves evidence on user's device
 
-## 📋 Requirements
+## Requirements
 
 - Node.js 16+ 
 - npm or yarn
 - Webcam/Camera
 - Modern browser (Chrome, Firefox, Edge)
 
-## 💾 Installation
+## Installation
 
 ### Step 1: Clone & Install
 
