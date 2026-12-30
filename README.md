@@ -6,7 +6,7 @@
 
 ```bash
 git clone <repository-url>
-cd mediapipe-proctoring-test
+cd mediapipe-proctoring
 npm install
 ```
 
