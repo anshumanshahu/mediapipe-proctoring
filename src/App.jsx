@@ -23,6 +23,7 @@ import {
   SMOOTHING_FRAMES,
   HOLD_DURATION,
   SNAPSHOT_COOLDOWN,
+  STABLE_DIRECTION_FRAMES,
 } from "./proctoring-logic/config.js";
 
 import { median } from "./proctoring-logic/mathHelpers.js";
@@ -77,7 +78,13 @@ export default function App() {
   const holdRef = useRef({
     direction: "NORMAL",
     startedAt: null,
+    snapshotTaken: false,
   });
+  const stableDirectionRef = useRef({
+    direction: "NORMAL",
+    frames: 0,
+  });
+  const headDirectionRef = useRef("NORMAL");
 
   const lastSnapshotRef = useRef(0);
   const snapshotInProgressRef = useRef(false);
@@ -136,7 +143,13 @@ export default function App() {
     holdRef.current = {
       direction: "NORMAL",
       startedAt: null,
+      snapshotTaken: false,
     };
+    stableDirectionRef.current = {
+      direction: "NORMAL",
+      frames: 0,
+    };
+    headDirectionRef.current = "NORMAL";
 
     lastSnapshotRef.current = 0;
     lastVideoTimeRef.current = -1;
@@ -210,7 +223,13 @@ export default function App() {
         holdRef.current = {
           direction: "NORMAL",
           startedAt: null,
+          snapshotTaken: false,
         };
+        stableDirectionRef.current = {
+          direction: "NORMAL",
+          frames: 0,
+        };
+        headDirectionRef.current = "NORMAL";
 
         setHoldProgress(0);
 
@@ -234,7 +253,13 @@ export default function App() {
         holdRef.current = {
           direction: "NORMAL",
           startedAt: null,
+          snapshotTaken: false,
         };
+        stableDirectionRef.current = {
+          direction: "NORMAL",
+          frames: 0,
+        };
+        headDirectionRef.current = "NORMAL";
 
         setHoldProgress(0);
 
@@ -359,9 +384,12 @@ export default function App() {
 
         headDirection = classifyHeadDirection(
           yawDelta,
-          pitchDelta
+          pitchDelta,
+          headDirectionRef.current
         );
       }
+
+      headDirectionRef.current = headDirection;
 
       // =====================================
       // UPDATE UI
@@ -415,8 +443,6 @@ export default function App() {
         ? suspiciousSignals.join("_")
         : "NORMAL";
 
-      setDirection(currentDirection);
-
       // =====================================
       // PERSISTENCE
       // =====================================
@@ -425,11 +451,41 @@ export default function App() {
         holdRef.current = {
           direction: "NORMAL",
           startedAt: null,
+          snapshotTaken: false,
+        };
+        stableDirectionRef.current = {
+          direction: "NORMAL",
+          frames: 0,
         };
 
+        setDirection("NORMAL");
         setHoldProgress(0);
         setStatus("ACTIVE");
 
+        return;
+      }
+
+      if (stableDirectionRef.current.direction === currentDirection) {
+        stableDirectionRef.current.frames += 1;
+      } else {
+        stableDirectionRef.current = {
+          direction: currentDirection,
+          frames: 1,
+        };
+      }
+
+      const directionConfirmed =
+        stableDirectionRef.current.frames >= STABLE_DIRECTION_FRAMES;
+
+      setDirection(
+        directionConfirmed
+          ? currentDirection
+          : `CHECKING ${currentDirection}`
+      );
+
+      if (!directionConfirmed) {
+        setHoldProgress(0);
+        setStatus("ACTIVE");
         return;
       }
 
@@ -439,6 +495,7 @@ export default function App() {
         holdRef.current = {
           direction: currentDirection,
           startedAt: Date.now(),
+          snapshotTaken: false,
         };
       }
 
@@ -463,10 +520,12 @@ export default function App() {
       if (
         elapsed >= HOLD_DURATION &&
         cooldownFinished &&
-        !snapshotInProgressRef.current
+        !snapshotInProgressRef.current &&
+        !holdRef.current.snapshotTaken
       ) {
         lastSnapshotRef.current = Date.now();
         snapshotInProgressRef.current = true;
+        holdRef.current.snapshotTaken = true;
 
         saveSnapshot(
           videoRef,
@@ -581,6 +640,7 @@ export default function App() {
     holdRef.current = {
       direction: "NORMAL",
       startedAt: null,
+      snapshotTaken: false,
     };
   }, []);
 

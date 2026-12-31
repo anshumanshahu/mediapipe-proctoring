@@ -2,7 +2,7 @@
 // HEAD TRACKING LOGIC
 // ============================================
 
-import { INVERT_HEAD_DIRECTION, HEAD_YAW_THRESHOLD, HEAD_PITCH_UP_THRESHOLD, HEAD_PITCH_DOWN_THRESHOLD, HEAD_VERTICAL_DEAD_ZONE } from "./config.js";
+import { INVERT_HEAD_DIRECTION, HEAD_YAW_THRESHOLD, HEAD_YAW_EXIT_THRESHOLD, HEAD_PITCH_UP_THRESHOLD, HEAD_PITCH_DOWN_THRESHOLD, HEAD_VERTICAL_DEAD_ZONE } from "./config.js";
 
 // ============================================
 // HEAD POSE MATRIX
@@ -92,16 +92,22 @@ export function getHeadPose(result) {
 // HEAD DIRECTION CLASSIFICATION
 // ============================================
 
-export function classifyHeadDirection(yaw, pitch) {
+export function classifyHeadDirection(yaw, pitch, previousDirection = "NORMAL") {
   const horizontal = INVERT_HEAD_DIRECTION
     ? -yaw
     : yaw;
 
-  if (horizontal > HEAD_YAW_THRESHOLD) {
+  const yawThreshold =
+    (previousDirection === "RIGHT" && horizontal > 0) ||
+    (previousDirection === "LEFT" && horizontal < 0)
+      ? HEAD_YAW_EXIT_THRESHOLD
+      : HEAD_YAW_THRESHOLD;
+
+  if (horizontal > yawThreshold) {
     return "RIGHT";
   }
 
-  if (horizontal < -HEAD_YAW_THRESHOLD) {
+  if (horizontal < -yawThreshold) {
     return "LEFT";
   }
 

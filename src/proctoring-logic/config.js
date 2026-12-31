@@ -18,13 +18,15 @@ export const IRIS_DOWN_THRESHOLD = 0.12;
 
 // HEAD SETTINGS
 export const INVERT_HEAD_DIRECTION = false;
-export const HEAD_YAW_THRESHOLD = 9;
-export const HEAD_PITCH_UP_THRESHOLD = 12;
-export const HEAD_PITCH_DOWN_THRESHOLD = 12;
+export const HEAD_YAW_THRESHOLD = 16;
+export const HEAD_YAW_EXIT_THRESHOLD = 11;
+export const HEAD_PITCH_UP_THRESHOLD = 16;
+export const HEAD_PITCH_DOWN_THRESHOLD = 16;
 export const HEAD_VERTICAL_DEAD_ZONE = 5;
 
 // SNAPSHOT SETTINGS
-export const HOLD_DURATION = 400;
+export const STABLE_DIRECTION_FRAMES = 8;
+export const HOLD_DURATION = 1200;
 export const SNAPSHOT_COOLDOWN = 2000;
 
 // CAMERA
